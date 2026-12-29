@@ -10,10 +10,6 @@ def fetch_rates(day):
     return response.json()
 
 
-rates = fetch_rates("2026-12-19")
-print("Valyutalar soni:", len(rates))
-print(rates[0])
-
 if __name__ == "__main__":
     rates = fetch_rates("2026-12-19")
     print("Valyutalar soni:", len(rates))

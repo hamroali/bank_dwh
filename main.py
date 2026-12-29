@@ -26,7 +26,7 @@ load_dotenv()
 
 conn = psycopg2.connect(os.environ["DATABASE_URL"])
 with conn, conn.cursor() as cur:
-    for day in last_days(7):
+    for day in last_days(30):
         rates = fetch_rates(day)
         execute_batch(cur, INSERT_SQL, rates)
         print(day, "-", len(rates), "ta valyuta")
