@@ -3,7 +3,10 @@ from datetime import timedelta
 import pendulum
 from airflow import DAG
 from airflow.operators.bash import BashOperator
-from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
+from airflow.providers.common.sql.operators.sql import (
+    SQLCheckOperator,
+    SQLExecuteQueryOperator,
+)
 
 with DAG(
     dag_id="bank_dwh_daily",
@@ -28,10 +31,17 @@ with DAG(
         sql="sql/02_silver.sql",
     )
 
+    check_silver = SQLCheckOperator(
+        task_id="check_silver",
+        conn_id="neon_bank_dwh",
+        sql="sql/check_silver.sql",
+        retries=0,
+    )
+
     build_gold = SQLExecuteQueryOperator(
         task_id="build_gold",
         conn_id="neon_bank_dwh",
         sql="sql/03_gold.sql",
     )
 
-    load_bronze >> build_silver >> build_gold
+    load_bronze >> build_silver >> check_silver >> build_gold
